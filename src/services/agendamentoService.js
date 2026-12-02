@@ -1,62 +1,43 @@
 import { requisitarApi } from './apiService'
 
+// Horários sintéticos do seed do backend só aparecem com ?demonstrativo=true.
+// Ligue com EXPO_PUBLIC_MODO_DEMO=true no profile de build para a apresentação.
+const MODO_DEMO = process.env.EXPO_PUBLIC_MODO_DEMO === 'true'
+
 export const listarEspecialidades = () => requisitarApi('/especialidades')
 export const listarClinicas = () => requisitarApi('/clinicas')
-export const listarProfissionais = () => requisitarApi('/profissionais')
 export const listarExames = () => requisitarApi('/exames')
+export const listarProfissionais = () =>
+  requisitarApi(`/profissionais${MODO_DEMO ? '?demonstrativo=true' : ''}`)
 
 export function listarDisponibilidades({ data, clinicaId, especialidadeId }) {
-  const parametros = new URLSearchParams({
-    data,
-    clinicaId: String(clinicaId),
-    especialidadeId: String(especialidadeId),
-  })
-  return requisitarApi(`/disponibilidades?${parametros}`)
+  const p = new URLSearchParams({ data, clinicaId: String(clinicaId), especialidadeId: String(especialidadeId) })
+  if (MODO_DEMO) p.set('demonstrativo', 'true')
+  return requisitarApi(`/disponibilidades?${p}`)
 }
 
 export function listarDisponibilidadesExame({ data, clinicaId, exameId }) {
-  const parametros = new URLSearchParams({
-    data,
-    clinicaId: String(clinicaId),
-    exameId: String(exameId),
-  })
-  return requisitarApi(`/disponibilidades-exame?${parametros}`)
+  const p = new URLSearchParams({ data, clinicaId: String(clinicaId), exameId: String(exameId) })
+  return requisitarApi(`/disponibilidades-exame?${p}`)
 }
 
-export function agendarConsulta(disponibilidade) {
-  return requisitarApi('/agendamentos', {
-    metodo: 'POST',
-    dados: { disponibilidadeId: disponibilidade.id },
-  })
-}
+export const agendarConsulta = (d) =>
+  requisitarApi('/agendamentos', { metodo: 'POST', dados: { disponibilidadeId: d.id } })
 
-export function agendarExame(disponibilidade) {
-  return requisitarApi('/agendamentos-exame', {
-    metodo: 'POST',
-    dados: { disponibilidadeId: disponibilidade.id },
-  })
-}
+export const agendarExame = (d) =>
+  requisitarApi('/agendamentos-exame', { metodo: 'POST', dados: { disponibilidadeId: d.id } })
 
 export const listarMeusAgendamentos = () => requisitarApi('/agendamentos/me')
 
 export async function listarConsultasComDetalhes() {
-  const [agendamentos, profissionais, clinicas, especialidades] =
-    await Promise.all([
-      listarMeusAgendamentos(),
-      listarProfissionais(),
-      listarClinicas(),
-      listarEspecialidades(),
-    ])
-
-  return agendamentos.map((agendamento) => ({
-    ...agendamento,
-    profissional: profissionais.find(
-      (item) => item.id === agendamento.profissionalId
-    ),
-    clinica: clinicas.find((item) => item.id === agendamento.clinicaId),
-    especialidade: especialidades.find(
-      (item) => item.id === agendamento.especialidadeId
-    ),
+  const [ag, prof, cli, esp] = await Promise.all([
+    listarMeusAgendamentos(), listarProfissionais(), listarClinicas(), listarEspecialidades(),
+  ])
+  return ag.map((a) => ({
+    ...a,
+    profissional: prof.find((i) => i.id === a.profissionalId),
+    clinica: cli.find((i) => i.id === a.clinicaId),
+    especialidade: esp.find((i) => i.id === a.especialidadeId),
   }))
 }
 
