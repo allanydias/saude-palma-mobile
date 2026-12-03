@@ -1,9 +1,12 @@
 import { requisitarApi } from './apiService'
 
-// CONTRATO ASSUMIDO (combinar com quem faz o backend):
-//   POST /pre-triagem  { mensagem: string, historico?: [{papel, texto}] }
-//   -> { resposta: string, especialidades: [{ id, nome }] }
-// A chave da IA fica só no backend. Ajustar aqui se o contrato for outro.
-export function enviarPreTriagem(mensagem, historico = []) {
-  return requisitarApi('/pre-triagem', { metodo: 'POST', dados: { mensagem, historico } })
+// Contrato real do backend (o mesmo usado pelo PWA):
+//   POST /pre-triagens
+//   corpo:    { descricao (até 3000), duracao (até 120), intensidade (1 a 5),
+//               faixaEtaria, informacoesExtras? (até 1500) }
+//   resposta: { nivelPrioridade, resumo, aviso, origem ('IA' ou fallback),
+//               especialidades: [{ id, nome }] }
+// A chave da IA fica só no backend; o app nunca fala direto com o provedor.
+export function enviarPreTriagem(dados) {
+  return requisitarApi('/pre-triagens', { metodo: 'POST', dados })
 }

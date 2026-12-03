@@ -34,13 +34,15 @@ export default function ConsultasScreen() {
 
   const filtradas = useMemo(() => {
     const t = norm(busca.trim())
-    return itens
-      .filter((i) => !t || [i.profissional?.nome, i.especialidade?.nome, i.clinica?.nome, i.status, i.codigoConfirmacao].map(norm).some((v) => v.includes(t)))
-      .sort((a, b) => {
-        const ca = a.status === 'CANCELADO', cb = b.status === 'CANCELADO'
-        if (ca !== cb) return Number(ca) - Number(cb)
-        return new Date(a.inicio) - new Date(b.inicio)
-      })
+    const base = itens.filter((i) => !t || [i.profissional?.nome, i.especialidade?.nome, i.clinica?.nome, i.status, i.codigoConfirmacao].map(norm).some((v) => v.includes(t)))
+    const agora = Date.now()
+    const proxima = (i) => i.status !== 'CANCELADO' && i.status !== 'REALIZADO' && new Date(i.inicio).getTime() > agora
+    const proximas = base.filter(proxima).sort((a, b) => new Date(a.inicio) - new Date(b.inicio))
+    const historico = base.filter((i) => !proxima(i)).sort((a, b) => new Date(b.inicio) - new Date(a.inicio))
+    return [
+      ...(proximas.length ? [{ secao: 'Próximas consultas', id: 'sec-prox' }, ...proximas] : []),
+      ...(historico.length ? [{ secao: 'Histórico', id: 'sec-hist' }, ...historico] : []),
+    ]
   }, [busca, itens])
 
   function cancelar(item) {
@@ -77,6 +79,7 @@ export default function ConsultasScreen() {
           keyExtractor={(i) => String(i.id)}
           ListEmptyComponent={<Estado vazio={itens.length ? 'Nenhuma consulta corresponde à pesquisa.' : 'Você ainda não tem consultas agendadas.'} />}
           renderItem={({ item }) => {
+            if (item.secao) return <Text style={e.secao} accessibilityRole="header">{item.secao}</Text>
             const cancelada = item.status === 'CANCELADO'
             const realizada = item.status === 'REALIZADO'
             const futura = new Date(item.inicio).getTime() > Date.now()
@@ -114,6 +117,7 @@ const e = StyleSheet.create({
   tela: { flex: 1, padding: 24, backgroundColor: cores.branco },
   busca: { minHeight: 56, borderWidth: 2, borderColor: cores.borda, borderRadius: raio, paddingHorizontal: 14, fontSize: fonte.corpo, marginBottom: 12, color: cores.preto },
   erro: { color: cores.erro, fontSize: fonte.corpo, marginBottom: 8 },
+  secao: { fontSize: fonte.corpo + 2, fontWeight: '700', color: cores.verdeEscuro, marginTop: 8, marginBottom: 10 },
   card: { borderWidth: 2, borderColor: cores.verde, borderRadius: raio, padding: 16, marginBottom: 14 },
   status: { fontSize: fonte.pequena, fontWeight: '700' },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: cores.verdeClaro, alignItems: 'center', justifyContent: 'center' },
