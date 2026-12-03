@@ -60,6 +60,9 @@ export default function InicioScreen({ navigation }) {
         </Pressable>
       </View>
       <Text style={e.triagemSub}>Descreva seus sintomas para a triagem inicial</Text>
+      <Pressable style={e.buscar} accessibilityRole="button" accessibilityLabel="Buscar clínica, profissional ou especialidade" onPress={() => navigation.navigate('Buscar')}>
+        <Text style={e.buscarTxt}>Buscar clínica, profissional ou especialidade</Text>
+      </Pressable>
 
       <Text style={e.secao} accessibilityRole="header">Sua próxima consulta</Text>
       <Estado carregando={carregando} erro={erro} aoTentar={() => setTentativa((t) => t + 1)} texto="Carregando sua próxima consulta..." />
@@ -93,6 +96,8 @@ const e = StyleSheet.create({
   avatarTxt: { color: cores.branco, fontSize: fonte.corpo, fontWeight: '700' },
   bemvindo: { fontSize: fonte.pequena, color: cores.cinza },
   nome: { fontSize: fonte.titulo, fontWeight: '700', color: cores.verdeEscuro },
+  buscar: { minHeight: 56, marginTop: 14, borderWidth: 2, borderColor: cores.verde, borderRadius: raio, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  buscarTxt: { fontSize: fonte.corpo, fontWeight: '700', color: cores.verde, textAlign: 'center' },
   atalhos: { flexDirection: 'row', gap: 14 },
   atalho: { flex: 1, minHeight: 110, backgroundColor: cores.verdeClaro, borderRadius: raio, alignItems: 'center', justifyContent: 'center', padding: 12 },
   atalhoTxt: { fontSize: fonte.corpo, fontWeight: '700', color: cores.verdeEscuro, textAlign: 'center' },

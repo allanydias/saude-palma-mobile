@@ -12,6 +12,7 @@ import { EscolherEspecialidadeScreen, EscolherUnidadeScreen } from '../screens/E
 import HorarioScreen from '../screens/HorarioScreen'
 import ConfirmacaoScreen from '../screens/ConfirmacaoScreen'
 import TriagemScreen from '../screens/TriagemScreen'
+import BuscarScreen from '../screens/BuscarScreen'
 import { cores, fonte } from '../theme'
 
 const Stack = createNativeStackNavigator()
@@ -26,6 +27,7 @@ function FluxoInicio() {
       <Stack.Screen name="Unidade" component={EscolherUnidadeScreen} options={{ title: 'Unidade' }} />
       <Stack.Screen name="Horario" component={HorarioScreen} options={{ title: 'Data e horário' }} />
       <Stack.Screen name="Confirmacao" component={ConfirmacaoScreen} options={{ title: 'Confirmação', headerBackVisible: false }} />
+      <Stack.Screen name="Buscar" component={BuscarScreen} options={{ title: 'Buscar' }} />
       <Stack.Screen name="Triagem" component={TriagemScreen} options={{ title: 'Triagem com IA' }} />
     </Stack.Navigator>
   )

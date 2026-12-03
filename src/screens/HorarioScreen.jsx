@@ -12,6 +12,7 @@ export default function HorarioScreen({ navigation, route }) {
   const [profissionais, setProfissionais] = useState([])
   const [horarios, setHorarios] = useState([])
   const [escolhido, setEscolhido] = useState(null)
+  const [filtroProf, setFiltroProf] = useState(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [erroAg, setErroAg] = useState('')
@@ -27,6 +28,7 @@ export default function HorarioScreen({ navigation, route }) {
     setCarregando(true)
     setErro('')
     setEscolhido(null)
+    setFiltroProf(null)
     listarDisponibilidades({ data, clinicaId: unidade.id, especialidadeId: especialidade.id })
       .then((r) => ativa && setHorarios(r))
       .catch((err) => ativa && setErro(err.message))
@@ -35,6 +37,15 @@ export default function HorarioScreen({ navigation, route }) {
   }, [data, tentativa])
 
   const nomeProf = (id) => profissionais.find((p) => p.id === id)?.nome
+
+  // Profissionais que têm horário na data escolhida (para o filtro)
+  const idsProf = [...new Set(horarios.map((h) => h.profissionalId).filter((id) => id != null))]
+  const horariosVisiveis = filtroProf == null ? horarios : horarios.filter((h) => h.profissionalId === filtroProf)
+
+  function escolherFiltro(id) {
+    setFiltroProf(id)
+    if (escolhido && id != null && escolhido.profissionalId !== id) setEscolhido(null)
+  }
 
   async function confirmar() {
     if (!escolhido) return
@@ -67,8 +78,24 @@ export default function HorarioScreen({ navigation, route }) {
       {!carregando && !erro && horarios.length === 0 ? (
         <Text style={e.vazio}>Não há horários disponíveis nesta data.</Text>
       ) : null}
+      {idsProf.length > 1 ? (
+        <View accessibilityRole="radiogroup" style={e.filtro}>
+          <Text style={e.filtroRot}>Profissional</Text>
+          <View style={e.chips}>
+            {[null, ...idsProf].map((id) => {
+              const sel = filtroProf === id
+              const nome = id == null ? 'Todos' : nomeProf(id) || `Profissional ${id}`
+              return (
+                <Pressable key={String(id)} accessibilityRole="radio" accessibilityState={{ selected: sel }} onPress={() => escolherFiltro(id)} style={[e.chip, sel && e.chipSel]}>
+                  <Text style={[e.chipTxt, sel && { color: cores.branco }]}>{nome}</Text>
+                </Pressable>
+              )
+            })}
+          </View>
+        </View>
+      ) : null}
       <View style={e.horarios}>
-        {horarios.map((h) => {
+        {horariosVisiveis.map((h) => {
           const sel = escolhido?.id === h.id
           return (
             <Pressable key={h.id} accessibilityRole="button" accessibilityState={{ selected: sel }} onPress={() => { setEscolhido(h); setErroAg('') }} style={[e.horario, sel && e.horarioSel]}>
@@ -94,6 +121,12 @@ const e = StyleSheet.create({
   horario: { minWidth: 110, minHeight: 56, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: cores.verde, borderRadius: raio },
   horarioSel: { backgroundColor: cores.verde },
   horarioTxt: { fontSize: fonte.corpo, fontWeight: '700', color: cores.verde },
+  filtro: { marginBottom: 12 },
+  filtroRot: { fontSize: fonte.pequena, fontWeight: '700', color: cores.verdeEscuro, marginBottom: 6 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderWidth: 2, borderColor: cores.verde, borderRadius: 22 },
+  chipSel: { backgroundColor: cores.verde },
+  chipTxt: { fontSize: fonte.pequena, fontWeight: '700', color: cores.verde },
   horarioProf: { fontSize: 13, color: cores.cinza },
   erro: { fontSize: fonte.corpo, color: cores.erro, marginBottom: 12 },
 })
