@@ -1,56 +1,82 @@
-# Welcome to your Expo app 👋
+# Saúde na Palma da Mão — app mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo mobile do projeto integrador **Saúde na Palma da Mão** (ADS · Porto Digital), voltado ao paciente, com foco em acessibilidade para pessoas idosas. Evolução do MVP em PWA (React + Vite) para **React Native + Expo**, integrado à API REST do projeto e à pré-triagem com Inteligência Artificial.
 
-## Get started
+## Funcionalidades
 
-1. Install dependencies
+- **Cadastro, login e logout** com token guardado de forma segura (`expo-secure-store`)
+- **Início:** saudação, próxima consulta e atalhos
+- **Pré-triagem com IA:** conversa guiada (sintomas, duração, intensidade, faixa etária e informações extras) que devolve prioridade, resumo e especialidades recomendadas, sempre como orientação inicial
+- **Pesquisa** de clínicas, profissionais e especialidades
+- **Agendamento:** especialidade → unidade → data → horário (com filtro por profissional) → confirmação com código
+- **Pré-triagem → agendamento:** as especialidades sugeridas pela IA levam direto à escolha de unidade e horário
+- **Consultas:** próximas e histórico, busca e cancelamento
+- **Perfil:** consulta e atualização dos dados do paciente
+- Perfis de **médico e administrador** são atendidos pela versão web (PWA)
 
-   ```bash
-   npm install
-   ```
+## Tecnologias
 
-2. Start the app
+React Native 0.88 · Expo 58 · React Navigation (Stack + Bottom Tabs) · expo-secure-store · react-native-svg · JavaScript
 
-   ```bash
-   npx expo start
-   ```
+Fluxo de integração: `App mobile → API REST (backend) → serviço de IA`. A chave da IA fica somente no backend; o app nunca fala direto com o provedor.
 
-In the output, you'll find options to open the app in a
+## Como executar
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Pré-requisitos: Node.js 20+ e o app **Expo Go** no celular (ou um emulador Android).
 
 ```bash
-npm run reset-project
+git clone https://github.com/allanydias/saude-palma-mobile.git
+cd saude-palma-mobile
+git checkout develop
+npm install
+EXPO_PUBLIC_API_URL="https://URL-DA-API" npx expo start --tunnel
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Escaneie o QR code com o Expo Go.
 
-### Other setup steps
+### Variáveis de ambiente
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Variável | Descrição |
+|---|---|
+| `EXPO_PUBLIC_API_URL` | URL base da API publicada, sem barra no final. Obrigatória |
+| `EXPO_PUBLIC_MODO_DEMO` | `true` inclui os horários de demonstração do backend (`?demonstrativo=true`). Opcional |
 
-## Learn more
+## APK de teste
 
-To learn more about developing your project with Expo, look at the following resources:
+Build interno pelo EAS (`preview`, formato APK):
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx eas-cli build --platform android --profile preview
+```
 
-## Join the community
+Antes do build, defina `EXPO_PUBLIC_API_URL` no ambiente `preview` do EAS, porque o valor fica embutido no app.
 
-Join our community of developers creating universal apps.
+## Endpoints usados
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+`POST /auth/login` · `POST /auth/cadastro` · `GET /especialidades` · `GET /clinicas` · `GET /profissionais` · `GET /disponibilidades` · `POST /agendamentos` · `GET /agendamentos/me` · `PATCH /agendamentos/{id}/cancelar` · `POST /pre-triagens`
+
+## Contas de teste
+
+As contas de demonstração (paciente) são informadas junto com a entrega no Teams. Não versionamos credenciais.
+
+## Estrutura
+
+```
+src/
+  components/   BotaoPrincipal, Campo, Estado, Calendario
+  context/      AuthContext e AuthProvider
+  hooks/        useAuth
+  navigation/   abas Início / Consultas / Perfil e fluxo de agendamento
+  screens/      Login, Cadastro, Início, Buscar, Triagem, Horário, Confirmação, Consultas, Perfil
+  services/     apiService e serviços de auth, agendamento, triagem e gestão
+  utils/        datas, formatadores e validações
+  theme.js      cores e tamanhos alinhados ao PWA
+```
+
+## Acessibilidade
+
+Fontes grandes, alto contraste, botões com área de toque mínima de 56 dp, rótulos de acessibilidade, estados de carregamento, erro e vazio, e mensagens de erro de conexão em linguagem simples.
+
+## Equipe
+
+Projeto desenvolvido pela equipe do Projeto Integrador (ADS · Porto Digital). A tela de busca partiu de uma ideia do Vinicius Nascimento.
