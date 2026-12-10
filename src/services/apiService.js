@@ -41,11 +41,17 @@ export async function requisitarApi(caminho, { metodo = 'GET', dados } = {}) {
   }
 
   if (!resposta.ok) {
+    const primeiroErroValidacao =
+      corpo?.erros && typeof corpo.erros === 'object'
+        ? Object.values(corpo.erros)[0]
+        : null
+
     throw new Error(
       corpo?.detail ||
         corpo?.message ||
         corpo?.mensagem ||
         corpo?.erro ||
+        primeiroErroValidacao ||
         `A API respondeu com erro HTTP ${resposta.status}.`
     )
   }

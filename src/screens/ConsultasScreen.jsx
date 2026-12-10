@@ -55,8 +55,9 @@ export default function ConsultasScreen() {
           setCancelando(item.id)
           setErroCancel('')
           try {
-            const atualizado = await cancelarConsulta(item.id)
-            setItens((a) => a.map((c) => (c.id === item.id ? { ...c, ...atualizado } : c)))
+            await cancelarConsulta(item.id)
+            const atualizadas = await listarConsultasComDetalhes()
+            setItens(atualizadas)
           } catch (err) {
             setErroCancel(err.message)
           } finally {
