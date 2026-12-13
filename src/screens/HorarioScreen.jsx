@@ -55,9 +55,11 @@ export default function HorarioScreen({ navigation, route }) {
       const agendamento = await agendarConsulta(escolhido)
       navigation.replace('Confirmacao', {
         agendamento,
-        profissionalNome: nomeProf(agendamento.profissionalId ?? escolhido.profissionalId),
-        unidadeNome: unidade.nome,
-        especialidadeNome: especialidade.nome,
+        profissionalNome:
+          nomeProf(agendamento.profissionalId ?? escolhido.profissionalId) ??
+          escolhido.profissionalNome,
+        unidadeNome: escolhido.clinicaNome || unidade.nome,
+        especialidadeNome: escolhido.especialidadeNome || especialidade.nome,
       })
     } catch (err) {
       setErroAg(err.message)
@@ -84,7 +86,10 @@ export default function HorarioScreen({ navigation, route }) {
           <View style={e.chips}>
             {[null, ...idsProf].map((id) => {
               const sel = filtroProf === id
-              const nome = id == null ? 'Todos' : nomeProf(id) || `Profissional ${id}`
+              const disponibilidadeDoProfissional = horarios.find((h) => h.profissionalId === id)
+              const nome = id == null
+                ? 'Todos'
+                : nomeProf(id) || disponibilidadeDoProfissional?.profissionalNome || `Profissional ${id}`
               return (
                 <Pressable key={String(id)} accessibilityRole="radio" accessibilityState={{ selected: sel }} onPress={() => escolherFiltro(id)} style={[e.chip, sel && e.chipSel]}>
                   <Text style={[e.chipTxt, sel && { color: cores.branco }]}>{nome}</Text>
@@ -100,7 +105,11 @@ export default function HorarioScreen({ navigation, route }) {
           return (
             <Pressable key={h.id} accessibilityRole="button" accessibilityState={{ selected: sel }} onPress={() => { setEscolhido(h); setErroAg('') }} style={[e.horario, sel && e.horarioSel]}>
               <Text style={[e.horarioTxt, sel && { color: cores.branco }]}>{String(h.horaInicio).slice(0, 5)}</Text>
-              {nomeProf(h.profissionalId) ? <Text style={[e.horarioProf, sel && { color: cores.branco }]}>{nomeProf(h.profissionalId)}</Text> : null}
+              {(nomeProf(h.profissionalId) || h.profissionalNome) ? (
+                <Text style={[e.horarioProf, sel && { color: cores.branco }]}>
+                  {nomeProf(h.profissionalId) || h.profissionalNome}
+                </Text>
+              ) : null}
             </Pressable>
           )
         })}

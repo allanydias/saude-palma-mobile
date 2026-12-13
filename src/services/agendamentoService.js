@@ -31,8 +31,14 @@ export const listarMeusAgendamentos = () => requisitarApi('/agendamentos/me')
 
 export async function listarConsultasComDetalhes() {
   const [ag, prof, cli, esp] = await Promise.all([
-    listarMeusAgendamentos(), listarProfissionais(), listarClinicas(), listarEspecialidades(),
+    listarMeusAgendamentos(),
+    listarProfissionais().catch(() => []),
+    listarClinicas().catch(() => []),
+    listarEspecialidades().catch(() => []),
   ])
+  if (!Array.isArray(ag)) {
+    throw new Error('A resposta de consultas da API está inválida.')
+  }
   return ag.map((a) => ({
     ...a,
     profissional: prof.find((i) => i.id === a.profissionalId),
